@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Aditi 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .teddy-bear {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .message {
+            color: #ff6b9d;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            min-height: 30px;
+            font-weight: 500;
+        }
+
+        .buttons-container {
+            position: relative;
+            height: 150px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 10px;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        #yesBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #yesBtn:hover {
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        #noBtn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            position: fixed;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+            z-index: 100;
+        }
+
+        .success-container {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .success-message {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            font-weight: bold;
+            animation: pulse 1s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .video-container {
+            margin-top: 20px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        video {
+            width: 100%;
+            height: auto;
+            display: block;
+            border: none;
+        }
+
+        .hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1000;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 30px;
+            opacity: 0;
+            animation: fall 3s linear;
+        }
+
+        @keyframes fall {
+            0% {
+                opacity: 1;
+                top: -10%;
+            }
+            100% {
+                opacity: 0;
+                top: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="teddy-bear">🧸</div>
+    
+    <div class="container">
+        <h1>Aditi, do you love me? 💕</h1>
+        
+        <div class="message" id="message"></div>
+        
+        <div class="buttons-container" id="buttonsContainer">
+            <button id="yesBtn">Yes 💖</button>
+            <button id="noBtn">No</button>
+        </div>
+
+        <div class="success-container" id="successContainer">
+            <div class="success-message">Yess! I knew it! 💕<br>I love you too! 💖</div>
+            <div class="video-container">
+                <video id="loveVideo" autoplay loop muted>
+                    <source src="wow.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+        </div>
+    </div>
+
+    <div class="hearts" id="hearts"></div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const message = document.getElementById('message');
+        const buttonsContainer = document.getElementById('buttonsContainer');
+        const successContainer = document.getElementById('successContainer');
+        const heartsContainer = document.getElementById('hearts');
+        
+        let isGameActive = true;
+
+        // Function to calculate distance between two points
+        function getDistance(x1, y1, x2, y2) {
+            return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+        }
+
+        // Function to get random position on screen
+        function getRandomScreenPosition() {
+            const button = noBtn.getBoundingClientRect();
+            
+            // Get screen dimensions with some padding
+            const maxX = window.innerWidth - button.width - 20;
+            const maxY = window.innerHeight - button.height - 20;
+            
+            // Generate random position
+            const randomX = Math.random() * maxX + 10;
+            const randomY = Math.random() * maxY + 10;
+            
+            return { x: randomX, y: randomY };
+        }
+
+        // Function to move button away from cursor
+        function moveButtonAwayFromCursor(cursorX, cursorY) {
+            if (!isGameActive) return;
+            
+            const button = noBtn.getBoundingClientRect();
+            
+            // Get button center position
+            const buttonCenterX = button.left + button.width / 2;
+            const buttonCenterY = button.top + button.height / 2;
+            
+            // Calculate distance from cursor to button center
+            const distance = getDistance(cursorX, cursorY, buttonCenterX, buttonCenterY);
+            
+            // If cursor is too close (within 100px), move the button randomly
+            if (distance < 100) {
+                message.textContent = 'No button thoda natkhat... I know tu mujhse pyaar karti hai 💕';
+                
+                // Get random position on screen
+                const newPos = getRandomScreenPosition();
+                
+                noBtn.style.left = newPos.x + 'px';
+                noBtn.style.top = newPos.y + 'px';
+            }
+        }
+
+        // Track mouse movement over the entire document
+        document.addEventListener('mousemove', (e) => {
+            if (!isGameActive) return;
+            moveButtonAwayFromCursor(e.clientX, e.clientY);
+        });
+
+        // Handle touch devices
+        document.addEventListener('touchmove', (e) => {
+            if (!isGameActive) return;
+            const touch = e.touches[0];
+            moveButtonAwayFromCursor(touch.clientX, touch.clientY);
+        });
+
+        document.addEventListener('touchstart', (e) => {
+            if (!isGameActive) return;
+            const touch = e.touches[0];
+            moveButtonAwayFromCursor(touch.clientX, touch.clientY);
+        });
+
+        // Function to create falling hearts
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = '💖';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            heartsContainer.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 3000);
+        }
+
+        // Yes button click
+        yesBtn.addEventListener('click', () => {
+            isGameActive = false;
+            noBtn.style.display = 'none';
+            buttonsContainer.style.display = 'none';
+            message.style.display = 'none';
+            successContainer.style.display = 'block';
+            
+            // Play the video
+            const video = document.getElementById('loveVideo');
+            video.play().catch(err => {
+                console.log('Video autoplay failed:', err);
+            });
+            
+            // Create multiple hearts
+            for (let i = 0; i < 20; i++) {
+                setTimeout(createHeart, i * 100);
+            }
+        });
+
+        // Initialize no button position at center of screen
+        window.addEventListener('load', () => {
+            const button = noBtn.getBoundingClientRect();
+            noBtn.style.left = (window.innerWidth / 2 - button.width / 2) + 'px';
+            noBtn.style.top = (window.innerHeight / 2 + 100) + 'px';
+        });
+    </script>
+</body>
+</html>
